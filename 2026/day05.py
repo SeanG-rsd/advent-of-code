@@ -1,127 +1,86 @@
 import sys
 
-# [*7] [*9] [bksp] [0->9] [/3] [1->9] [oct] [3] [5]
-def rythmic_factory():
+def press_button(curr, button):
+    if button == '[oct]':
+        oct = 0
+        mul = 1
+        temp = curr
+        while temp > 0:
+            d = temp % 8
+            oct += mul * d
+            mul *= 10
+            temp = temp // 8
+        return oct
+    elif button == '[bksp]':
+        return curr // 10
+    elif button[1] == '*':
+        mul = int(button[2:len(button) - 1])
+        return curr * mul
+    elif button[1] == '/':
+        div = int(button[2:len(button) - 1])
+        return curr // div
+
+    op = button.find('->')
+    if op != -1:
+        fro = int(button[1:op])
+        to = int(button[op + 2:len(button) - 1])
+        if curr == 0:
+            return to
+        new = 0
+        mul = 1
+        temp = curr
+        while temp > 0:
+            d = temp % 10
+            if d == fro:
+                d = to
+            new += mul * d
+            mul *= 10
+            temp = temp // 10
+        return new
+
+    add = int(button[1:len(button) - 1])
+    return curr * 10 + add
+    
+
+def rythmic_factory(input):
+    ops = []
+
+    with open(input, 'r') as file:
+        ops = file.readline().split(' ')
+
     nums = set()
-    memo = set()
 
     def dfs(left, curr):
-        if left == 0:
+        if left <= 0:
             nums.add(curr)
             return
 
-        if (left, curr) in memo:
-            return
-
-        dfs(left - 1, curr) # none
-        dfs(left - 1, curr * 10 + 3) # 3
-        dfs(left - 1, curr * 10 + 5) # 5
-        dfs(left - 1, curr * 7) # *7
-        dfs(left - 1, curr * 9) # *9
-        dfs(left - 1, curr // 10) # bksp
-        dfs(left - 1, curr // 3) # /3
-
-        new = 0
-        mul = 1
-        temp = curr
-        while temp > 0:
-            d = temp % 10
-            if d == 0:
-                d = 9
-            new += mul * d
-            mul *= 10
-            temp = temp // 10
-        dfs(left - 1, new) # 0->9
-        if curr == 0:
-            dfs(left - 1, 9)
-
-        new = 0
-        mul = 1
-        temp = curr
-        while temp > 0:
-            d = temp % 10
-            if d == 1:
-                d = 9
-            new += mul * d
-            mul *= 10
-            temp = temp // 10
-        dfs(left - 1, new)
-
-        oct = 0
-        mul = 1
-        temp = curr
-        while temp > 0:
-            d = temp % 8
-            oct += mul * d
-            mul *= 10
-            temp = temp // 8
-        dfs(left - 1, oct)
-
-        memo.add((left, curr))
+        for op in ops:
+            dfs(left - 1, press_button(curr, op))
 
     dfs(3, 0)
+
     print(sum(nums))
 
-def rythmic_factory_part2():
+def rythmic_factory_part2(input):
+    ops = []
+
+    with open(input, 'r') as file:
+        ops = file.readline().split(' ')
+
     nums = set()
 
     def dfs(curr):
-        if curr >= 10000:
+        if curr >= 10000 or curr in nums:
             return
-
-        if curr in nums:
-            return
-        
         nums.add(curr)
 
-        dfs(curr) # none
-        dfs(curr * 10 + 3) # 3
-        dfs(curr * 10 + 5) # 5
-        dfs(curr * 7) # *7
-        dfs(curr * 9) # *9
-        dfs(curr // 10) # bksp
-        dfs(curr // 3) # /3
-
-        new = 0
-        mul = 1
-        temp = curr
-        while temp > 0:
-            d = temp % 10
-            if d == 0:
-                d = 9
-            new += mul * d
-            mul *= 10
-            temp = temp // 10
-        dfs(new) # 0->9
-        if curr == 0:
-            dfs(9)
-
-        new = 0
-        mul = 1
-        temp = curr
-        while temp > 0:
-            d = temp % 10
-            if d == 1:
-                d = 9
-            new += mul * d
-            mul *= 10
-            temp = temp // 10
-        dfs(new)
-
-        oct = 0
-        mul = 1
-        temp = curr
-        while temp > 0:
-            d = temp % 8
-            oct += mul * d
-            mul *= 10
-            temp = temp // 8
-        dfs(oct)
+        for op in ops:
+            dfs(press_button(curr, op))
 
     dfs(0)
+
     print(sum(nums))
 
-print(sys.getrecursionlimit())
-sys.setrecursionlimit(10000)
-# rythmic_factory()
-rythmic_factory_part2()
+rythmic_factory('day05input.txt')
+rythmic_factory_part2('day05input.txt')
